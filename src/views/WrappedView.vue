@@ -93,6 +93,12 @@ function entryTitle(entry: typeof firstEntry.value) {
 }
 
 const sharingLayout = ref<null | 'covers' | 'text'>(null)
+const cardStyleDialog = ref(false)
+
+function chooseCardStyle(layout: 'covers' | 'text') {
+  cardStyleDialog.value = false
+  void shareWrapped(layout)
+}
 
 async function shareWrapped(layout: 'covers' | 'text') {
   sharingLayout.value = layout
@@ -131,38 +137,58 @@ async function shareWrapped(layout: 'covers' | 'text') {
 <template>
   <main class="view-stack wrapped-view">
     <div class="panel wrapped-panel">
-      <div v-if="finishedGamesForYear.length > 0" class="wrapped-share-actions">
-        <button
-          type="button"
-          class="icon-button detail-back-button"
-          :disabled="sharingLayout !== null"
-          :aria-label="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
-          :title="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
-          @click="shareWrapped('covers')"
-        >
-          <span v-if="sharingLayout" class="button-spinner" aria-hidden="true" />
-          <svg v-else aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-            <polyline points="16 6 12 2 8 6" />
-            <line x1="12" y1="2" x2="12" y2="15" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="icon-button detail-back-button"
-          :disabled="sharingLayout !== null"
-          :aria-label="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareTextCard', { year: selectedYear })"
-          :title="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareTextCard', { year: selectedYear })"
-          @click="shareWrapped('text')"
-        >
-          <span v-if="sharingLayout" class="button-spinner" aria-hidden="true" />
-          <svg v-else aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M5 6h14" />
-            <path d="M5 12h14" />
-            <path d="M5 18h9" />
-          </svg>
-        </button>
-      </div>
+      <button
+        v-if="finishedGamesForYear.length > 0"
+        type="button"
+        class="icon-button detail-back-button"
+        :disabled="sharingLayout !== null"
+        :aria-label="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
+        :title="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
+        @click="cardStyleDialog = true"
+      >
+        <span v-if="sharingLayout" class="button-spinner" aria-hidden="true" />
+        <svg v-else aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+          <polyline points="16 6 12 2 8 6" />
+          <line x1="12" y1="2" x2="12" y2="15" />
+        </svg>
+      </button>
+
+      <VDialog v-model="cardStyleDialog" max-width="420">
+        <VCard>
+          <VCardTitle>{{ t('wrapped.chooseCardStyle', { year: selectedYear }) }}</VCardTitle>
+          <VList density="comfortable">
+            <VListItem @click="chooseCardStyle('covers')">
+              <template #prepend>
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="wrapped-style-icon">
+                  <rect x="4" y="4" width="7" height="7" rx="1.2" />
+                  <rect x="13" y="4" width="7" height="7" rx="1.2" />
+                  <rect x="4" y="13" width="7" height="7" rx="1.2" />
+                  <rect x="13" y="13" width="7" height="7" rx="1.2" />
+                </svg>
+              </template>
+              <VListItemTitle>{{ t('wrapped.cardStyleCovers') }}</VListItemTitle>
+              <VListItemSubtitle>{{ t('wrapped.cardStyleCoversHint') }}</VListItemSubtitle>
+            </VListItem>
+            <VListItem @click="chooseCardStyle('text')">
+              <template #prepend>
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="wrapped-style-icon">
+                  <path d="M5 6h14" />
+                  <path d="M5 12h14" />
+                  <path d="M5 18h9" />
+                </svg>
+              </template>
+              <VListItemTitle>{{ t('wrapped.cardStyleText') }}</VListItemTitle>
+              <VListItemSubtitle>{{ t('wrapped.cardStyleTextHint') }}</VListItemSubtitle>
+            </VListItem>
+          </VList>
+          <VCardActions>
+            <VBtn type="button" variant="text" color="primary" @click="cardStyleDialog = false">
+              {{ t('form.cancel') }}
+            </VBtn>
+          </VCardActions>
+        </VCard>
+      </VDialog>
       <div class="section-heading">
         <div>
           <p class="section-kicker">{{ t('wrapped.kicker') }}</p>

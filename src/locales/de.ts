@@ -657,7 +657,11 @@ const de = {
       homePanelPreview: '{count} Spiele · ~{hours} h',
       homePanelPreviewNoHours: '{count} Spiele',
       shareCard: '{year} teilen',
-      shareTextCard: '{year} als Namensliste teilen',
+      chooseCardStyle: '{year} teilen als…',
+      cardStyleCovers: 'Cover-Raster',
+      cardStyleCoversHint: 'Karte mit Spielcovern',
+      cardStyleText: 'Namensliste',
+      cardStyleTextHint: 'Nur Text mit Spielnamen',
       sharingCard: 'Erstelle...',
     },
 } as const

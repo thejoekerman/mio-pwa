@@ -645,7 +645,11 @@ const ja = {
         homePanelPreview: '{count}本 · 約{hours}時間',
         homePanelPreviewNoHours: '{count}本',
         shareCard: '{year}を共有',
-        shareTextCard: '{year}を名前リストで共有',
+        chooseCardStyle: '{year}を共有する形式…',
+        cardStyleCovers: 'カバーグリッド',
+        cardStyleCoversHint: 'ゲームカバー付きカード',
+        cardStyleText: '名前リスト',
+        cardStyleTextHint: 'ゲーム名のみのテキストカード',
         sharingCard: '生成中...'
     }
 } as const
