@@ -3274,6 +3274,8 @@ textarea:focus {
 .wrapped-style-icon {
   width: 22px;
   height: 22px;
+  flex: 0 0 auto;
+  margin-inline-end: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
