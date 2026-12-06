@@ -847,6 +847,7 @@ function createBacklogStore() {
           finishedAt: game.finishedAt,
           pausedAt: game.pausedAt,
           nudgeAt: game.nudgeAt,
+          gotyYear: game.gotyYear ?? null,
           updatedAt: now,
         })
       } else {

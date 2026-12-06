@@ -282,6 +282,24 @@ describe('useBacklog', () => {
       expect(store.games.value.some((g) => g.id === persisted.id)).toBe(true)
     })
 
+    it('persists the GOTY year onto the current journey when editing an existing game', async () => {
+      const game = makeGame({ id: 'goty-game', title: 'GOTY Game', status: 'finished' })
+      const store = await loadBacklog({ seedGames: [game] })
+
+      store.startEditingGame(game)
+      store.gameForm.gotyYear = '2026'
+      const saved = await store.saveCurrentGame()
+
+      expect(saved?.gotyYear).toBe(2026)
+      expect(savedJourneys.find((candidate) => candidate.gameId === game.id)?.gotyYear).toBe(2026)
+
+      store.startEditingGame(game)
+      store.gameForm.gotyYear = ''
+      await store.saveCurrentGame()
+
+      expect(savedJourneys.find((candidate) => candidate.gameId === game.id)?.gotyYear).toBeNull()
+    })
+
     it('updates the reviewed timestamp when metadata is applied to the same Wikidata identity', async () => {
       const game = makeGame({
         externalReferences: [{
