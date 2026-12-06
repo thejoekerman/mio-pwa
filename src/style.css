@@ -2919,7 +2919,8 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent-strong, #008fa3) 88%, white 4%);
+  /*background: color-mix(in srgb, var(--accent-strong, #008fa3) 88%, white 4%);*/
+  background: black;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
