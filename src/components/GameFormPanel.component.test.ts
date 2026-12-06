@@ -28,6 +28,7 @@ function createForm(overrides: Partial<GameFormState> = {}): GameFormState {
     finishedAt: '',
     pausedAt: '',
     nudgeAt: '',
+    gotyYear: '',
     ...overrides,
   }
 }

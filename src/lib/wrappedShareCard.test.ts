@@ -4,6 +4,7 @@ import type { Game } from '../types'
 
 const ctx = {
   addColorStop: vi.fn(),
+  arc: vi.fn(),
   beginPath: vi.fn(),
   closePath: vi.fn(),
   clip: vi.fn(),
@@ -41,6 +42,7 @@ function game(overrides: Partial<Game> = {}): Game {
     finishedAt: null,
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     deletedAt: null,
@@ -117,13 +119,21 @@ describe('wrappedShareCard', () => {
     })))
 
     const blob = await generateWrappedShareCard(
-      [game({ coverUrl: 'https://example.test/cover.jpg' })],
-      { year: '2026', count: 1, totalPlayHours: 42, avgRating: 8.5, topPlatform: 'Switch' },
+      [game({ coverUrl: 'https://example.test/cover.jpg', gotyYear: 2026 })],
+      {
+        year: '2026',
+        count: 1,
+        totalPlayHours: 42,
+        avgRating: 8.5,
+        topPlatform: 'Switch',
+        gotyTitles: ['Game'],
+      },
     )
 
     expect(blob.type).toBe('image/png')
     expect(fetch).toHaveBeenCalledWith('https://example.test/cover.jpg')
     expect(ctx.drawImage).toHaveBeenCalled()
+    expect(ctx.fillText).toHaveBeenCalledWith('★ Game', 540, expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('1 game finished', 540, expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('~42h', expect.any(Number), expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('8.5/10', expect.any(Number), expect.any(Number))
@@ -150,7 +160,14 @@ describe('wrappedShareCard', () => {
         game({ id: 'one', coverUrl: 'https://example.test/missing.jpg' }),
         game({ id: 'two', coverUrl: null }),
       ],
-      { year: '2026', count: 2, totalPlayHours: null, avgRating: null, topPlatform: null },
+      {
+        year: '2026',
+        count: 2,
+        totalPlayHours: null,
+        avgRating: null,
+        topPlatform: null,
+        gotyTitles: [],
+      },
     )).rejects.toThrow('canvas.toBlob failed')
 
     expect(ctx.fill).toHaveBeenCalled()

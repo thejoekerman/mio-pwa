@@ -21,6 +21,7 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     finishedAt: null,
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     deletedAt: null,
@@ -46,6 +47,7 @@ function makeJourney(game: Game, overrides: Partial<Journey> = {}): Journey {
     finishedAt: game.finishedAt,
     pausedAt: game.pausedAt,
     nudgeAt: game.nudgeAt,
+    gotyYear: game.gotyYear ?? null,
     createdAt: game.createdAt,
     updatedAt: game.updatedAt,
     deletedAt: game.deletedAt,
@@ -465,6 +467,27 @@ describe('useBacklog', () => {
       // `Aria` is physical, `Disco Elysium` is `both` (matches physical filter).
       expect(titles).toEqual(expect.arrayContaining(['Aria of Sorrow', 'Disco Elysium']))
       expect(titles).not.toContain('Balatro')
+    })
+
+    it('filters by the Game of the Year flag across all games', async () => {
+      const goty = makeGame({ id: 'goty', title: 'GOTY', status: 'finished' })
+      const plain = makeGame({ id: 'plain', title: 'Plain', status: 'playing' })
+      const store = await loadBacklog({
+        seedGames: [goty, plain],
+        seedJourneys: [
+          makeJourney(goty, { status: 'finished', gotyYear: 2026 }),
+          makeJourney(plain),
+        ],
+      })
+
+      store.statusFilter.value = 'all'
+      store.gotyFilter.value = 'goty'
+      expect(store.filteredGames.value.map((game) => game.id)).toEqual(['goty'])
+      expect(store.gotyGameIds.value.has('goty')).toBe(true)
+      expect(store.gotyGameIds.value.has('plain')).toBe(false)
+
+      store.gotyFilter.value = 'all'
+      expect(store.filteredGames.value).toHaveLength(2)
     })
 
     it('matches the search query against title, tags, and platform', async () => {

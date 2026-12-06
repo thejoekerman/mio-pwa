@@ -9,11 +9,13 @@ const sourceRatio = ref<number | null>(null)
 const props = withDefaults(
   defineProps<{
     coverUrl?: string | null
+    goty?: boolean
     size?: 'small' | 'large'
     title: string
   }>(),
   {
     coverUrl: null,
+    goty: false,
     size: 'small',
   },
 )
@@ -102,6 +104,11 @@ function handleCoverLoad(event: Event) {
     :role="visibleCoverUrl ? undefined : 'img'"
     :aria-label="visibleCoverUrl ? undefined : title"
   >
+    <span v-if="goty" class="game-cover-goty" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />
+      </svg>
+    </span>
     <img
       v-if="visibleCoverUrl"
       :src="visibleCoverUrl"

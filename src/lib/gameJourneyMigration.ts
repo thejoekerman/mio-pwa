@@ -89,6 +89,7 @@ export function migrateLegacyJourney(game: LegacyGame): Journey {
     finishedAt: game.finishedAt,
     pausedAt: game.pausedAt ?? null,
     nudgeAt: game.nudgeAt ?? null,
+    gotyYear: typeof game.gotyYear === 'number' ? game.gotyYear : null,
     createdAt: game.createdAt,
     updatedAt: game.updatedAt,
     deletedAt: game.deletedAt,

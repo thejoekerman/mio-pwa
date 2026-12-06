@@ -10,6 +10,7 @@ export interface WrappedCardStats {
   totalPlayHours: number | null
   avgRating: number | null
   topPlatform: string | null
+  gotyTitles: string[]
 }
 
 // Fetch image via fetch() → objectURL so canvas never gets tainted,
@@ -57,6 +58,29 @@ function drawCoverContain(
   const dw = img.width * scale
   const dh = img.height * scale
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
+}
+
+function drawGotyStar(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(x + 9, y + 9, 13, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(11, 31, 46, 0.55)'
+  ctx.fill()
+  ctx.beginPath()
+  ctx.moveTo(x + 9, y + 2.5)
+  ctx.lineTo(x + 11.1, y + 7.2)
+  ctx.lineTo(x + 16.2, y + 7.6)
+  ctx.lineTo(x + 12.4, y + 11.2)
+  ctx.lineTo(x + 13.4, y + 16.2)
+  ctx.lineTo(x + 9, y + 13.6)
+  ctx.lineTo(x + 4.6, y + 16.2)
+  ctx.lineTo(x + 5.6, y + 11.2)
+  ctx.lineTo(x + 1.8, y + 7.6)
+  ctx.lineTo(x + 6.9, y + 7.2)
+  ctx.closePath()
+  ctx.fillStyle = '#ffd75e'
+  ctx.fill()
+  ctx.restore()
 }
 
 export async function generateWrappedShareCard(
@@ -153,6 +177,15 @@ export async function generateWrappedShareCard(
     y,
   )
 
+  // Game of the Year names (fits inside the fixed subtitle gap)
+  if (stats.gotyTitles.length > 0) {
+    const shown = stats.gotyTitles.slice(0, 3)
+    const extra = stats.gotyTitles.length - shown.length
+    ctx.font = `600 22px system-ui, -apple-system, sans-serif`
+    ctx.fillStyle = cssVar('--accent-strong')
+    ctx.fillText(`★ ${shown.join(' · ')}${extra > 0 ? ` +${extra}` : ''}`, CARD_W / 2, y + 36)
+  }
+
   // ── Cover grid ───────────────────────────────────────────────────────
   const gridTop = y + subtitleGap
   const gridLeft = cols === 1
@@ -180,6 +213,10 @@ export async function generateWrappedShareCard(
       roundedRect(ctx, cx, cy, covW, covH, COVER_RADIUS)
       ctx.fillStyle = cssVar('--panel-strong')
       ctx.fill()
+    }
+
+    if (covers[i].gotyYear?.toString() === stats.year) {
+      drawGotyStar(ctx, cx + covW - 24, cy + 10)
     }
   }
 

@@ -36,6 +36,7 @@ function makeLegacyGame(overrides: Partial<LegacyGame> = {}): LegacyGame {
     finishedAt: '2026-01-03',
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2025-12-01T00:00:00.000Z',
     coverUrl: 'https://example.test/cover.webp',
     updatedAt: '2026-01-03T00:00:00.000Z',
@@ -155,6 +156,12 @@ describe('legacy Game + Journey migration', () => {
     expect(migration.journeys.find((journey) => journey.id === 'deleted:initial-journey')?.deletedAt)
       .toBe('2026-03-01T00:00:00.000Z')
     expect(migration.logs[0].deletedAt).toBe('2026-03-01T00:00:00.000Z')
+  })
+
+  it('carries the GOTY year onto the initial Journey', () => {
+    const migration = migrateLegacyLibrary([makeLegacyGame({ gotyYear: 2026 })], [])
+
+    expect(migration.journeys[0]).toMatchObject({ gotyYear: 2026 })
   })
 
   it('rejects orphaned legacy logs instead of silently losing ownership', () => {

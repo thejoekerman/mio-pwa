@@ -70,6 +70,7 @@ export function projectJourneyGame(entry: FinishedJourneyEntry): Game {
     finishedAt: entry.journey.finishedAt,
     pausedAt: entry.journey.pausedAt,
     nudgeAt: entry.journey.nudgeAt,
+    gotyYear: entry.journey.gotyYear ?? null,
     updatedAt: entry.journey.updatedAt > entry.game.updatedAt
       ? entry.journey.updatedAt
       : entry.game.updatedAt,

@@ -16,6 +16,7 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     finishedAt: null,
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
     deletedAt: null,

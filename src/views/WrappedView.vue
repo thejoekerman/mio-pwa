@@ -71,6 +71,13 @@ const topTags = computed(() => {
     .map(([tag]) => tag)
 })
 
+const gotyEntriesForYear = computed(() =>
+  finishedJourneysForYear.value.filter(
+    ({ journey }) => journey.gotyYear?.toString() === selectedYear.value,
+  ),
+)
+const gotyTitlesForYear = computed(() => gotyEntriesForYear.value.map((entry) => entryTitle(entry)))
+
 const firstEntry = computed(() => finishedJourneysForYear.value[0] ?? null)
 const lastEntry = computed(() => {
   const last = finishedJourneysForYear.value[finishedJourneysForYear.value.length - 1] ?? null
@@ -96,6 +103,7 @@ async function shareWrapped() {
       totalPlayHours: totalPlayHours.value,
       avgRating: avgRating.value,
       topPlatform: topPlatform.value,
+      gotyTitles: gotyTitlesForYear.value,
     })
     const file = new File([blob], `miolog-wrapped-${selectedYear.value}.png`, { type: 'image/png' })
     if (navigator.canShare?.({ files: [file] })) {
@@ -174,7 +182,12 @@ async function shareWrapped() {
             :to="{ name: 'game', params: { gameId: entry.game.id } }"
             :aria-label="entry.game.title"
           >
-            <GameCover :title="entry.game.title" :cover-url="entry.game.coverUrl" size="small" />
+            <GameCover
+              :title="entry.game.title"
+              :cover-url="entry.game.coverUrl"
+              size="small"
+              :goty="entry.journey.gotyYear?.toString() === selectedYear"
+            />
             <span v-if="entry.isReplay" class="shelf-game-platform">{{ t('wrapped.replay') }}</span>
             <span v-else-if="entry.journey.platform" class="shelf-game-platform">{{ entry.journey.platform }}</span>
           </RouterLink>
@@ -200,6 +213,10 @@ async function shareWrapped() {
           <div v-if="topTags.length > 0" class="wrapped-stat wrapped-stat--wide">
             <dt>{{ t('wrapped.topGenres') }}</dt>
             <dd>{{ topTags.join(' · ') }}</dd>
+          </div>
+          <div v-if="gotyTitlesForYear.length > 0" class="wrapped-stat wrapped-stat--wide">
+            <dt>{{ t('wrapped.goty') }}</dt>
+            <dd>{{ gotyTitlesForYear.join(' · ') }}</dd>
           </div>
           <div v-if="firstEntry" class="wrapped-stat wrapped-stat--wide">
             <dt>{{ t('wrapped.firstFinished') }}</dt>
