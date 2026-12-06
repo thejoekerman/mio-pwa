@@ -215,7 +215,7 @@ async function shareWrapped() {
             <dd>{{ topTags.join(' · ') }}</dd>
           </div>
           <div v-if="gotyTitlesForYear.length > 0" class="wrapped-stat wrapped-stat--wide">
-            <dt>{{ t('wrapped.goty') }}</dt>
+            <dt>★ {{ t('wrapped.goty') }}</dt>
             <dd>{{ gotyTitlesForYear.join(' · ') }}</dd>
           </div>
           <div v-if="firstEntry" class="wrapped-stat wrapped-stat--wide">

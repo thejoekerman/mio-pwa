@@ -60,23 +60,30 @@ function drawCoverContain(
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
 }
 
-function drawGotyStar(ctx: CanvasRenderingContext2D, x: number, y: number) {
+function drawGotyStar(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  const badgeR = 16
+  const outerR = 10.5
+  const innerR = 4.2
+
   ctx.save()
   ctx.beginPath()
-  ctx.arc(x + 9, y + 9, 13, 0, Math.PI * 2)
+  ctx.arc(cx, cy, badgeR, 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(11, 31, 46, 0.55)'
   ctx.fill()
+
+  // 5-point star, computed around the badge centre so it stays centred
   ctx.beginPath()
-  ctx.moveTo(x + 9, y + 2.5)
-  ctx.lineTo(x + 11.1, y + 7.2)
-  ctx.lineTo(x + 16.2, y + 7.6)
-  ctx.lineTo(x + 12.4, y + 11.2)
-  ctx.lineTo(x + 13.4, y + 16.2)
-  ctx.lineTo(x + 9, y + 13.6)
-  ctx.lineTo(x + 4.6, y + 16.2)
-  ctx.lineTo(x + 5.6, y + 11.2)
-  ctx.lineTo(x + 1.8, y + 7.6)
-  ctx.lineTo(x + 6.9, y + 7.2)
+  for (let i = 0; i < 10; i++) {
+    const radius = i % 2 === 0 ? outerR : innerR
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5
+    const px = cx + radius * Math.cos(angle)
+    const py = cy + radius * Math.sin(angle)
+    if (i === 0) {
+      ctx.moveTo(px, py)
+    } else {
+      ctx.lineTo(px, py)
+    }
+  }
   ctx.closePath()
   ctx.fillStyle = '#ffd75e'
   ctx.fill()
@@ -216,7 +223,7 @@ export async function generateWrappedShareCard(
     }
 
     if (covers[i].gotyYear?.toString() === stats.year) {
-      drawGotyStar(ctx, cx + covW - 24, cy + 10)
+      drawGotyStar(ctx, cx + covW - 24, cy + 20)
     }
   }
 

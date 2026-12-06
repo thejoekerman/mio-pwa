@@ -134,6 +134,7 @@ describe('wrappedShareCard', () => {
     expect(fetch).toHaveBeenCalledWith('https://example.test/cover.jpg')
     expect(ctx.drawImage).toHaveBeenCalled()
     expect(ctx.fillText).toHaveBeenCalledWith('★ Game', 540, expect.any(Number))
+    expect(ctx.arc).toHaveBeenCalled() // GOTY star badge on the cover
     expect(ctx.fillText).toHaveBeenCalledWith('1 game finished', 540, expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('~42h', expect.any(Number), expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('8.5/10', expect.any(Number), expect.any(Number))
