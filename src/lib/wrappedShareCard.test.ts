@@ -142,6 +142,44 @@ describe('wrappedShareCard', () => {
     expect(imageInstances.length).toBeGreaterThan(0)
   })
 
+  it('renders a typography-only card with starred GOTY names and no cover fetches', async () => {
+    vi.stubGlobal('Image', class {
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+
+      set src(_value: string) {
+        this.onload?.()
+      }
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      blob: async () => new Blob(['image']),
+    })))
+
+    const blob = await generateWrappedShareCard(
+      [
+        game({ id: 'a', title: 'Alpha', coverUrl: 'https://example.test/a.jpg', gotyYear: 2026 }),
+        game({ id: 'b', title: 'Beta', coverUrl: 'https://example.test/b.jpg' }),
+      ],
+      {
+        year: '2026',
+        count: 2,
+        totalPlayHours: null,
+        avgRating: null,
+        topPlatform: null,
+        gotyTitles: ['Alpha'],
+      },
+      { layout: 'text' },
+    )
+
+    expect(blob.type).toBe('image/png')
+    // text layout never fetches cover images (only the branding logo may be fetched)
+    expect(fetch).not.toHaveBeenCalledWith('https://example.test/a.jpg')
+    expect(fetch).not.toHaveBeenCalledWith('https://example.test/b.jpg')
+    expect(ctx.fillText).toHaveBeenCalledWith('★ Alpha', 540, expect.any(Number))
+    expect(ctx.fillText).toHaveBeenCalledWith('Beta', 540, expect.any(Number))
+  })
+
   it('falls back to cover placeholders and rejects when the canvas cannot export', async () => {
     vi.stubGlobal('Image', class {
       onload: (() => void) | null = null

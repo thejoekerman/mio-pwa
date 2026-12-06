@@ -657,6 +657,7 @@ const de = {
       homePanelPreview: '{count} Spiele · ~{hours} h',
       homePanelPreviewNoHours: '{count} Spiele',
       shareCard: '{year} teilen',
+      shareTextCard: '{year} als Namensliste teilen',
       sharingCard: 'Erstelle...',
     },
 } as const

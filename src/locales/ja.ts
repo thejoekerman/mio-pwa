@@ -645,6 +645,7 @@ const ja = {
         homePanelPreview: '{count}本 · 約{hours}時間',
         homePanelPreviewNoHours: '{count}本',
         shareCard: '{year}を共有',
+        shareTextCard: '{year}を名前リストで共有',
         sharingCard: '生成中...'
     }
 } as const

@@ -3270,6 +3270,18 @@ textarea:focus {
   gap: 18px;
 }
 
+.wrapped-share-actions {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  gap: 8px;
+}
+
+.wrapped-share-actions .detail-back-button {
+  position: static;
+}
+
 .detail-back-button {
   position: absolute;
   top: -8px;

@@ -672,6 +672,7 @@ const en = {
       homePanelPreview: '{count} games · ~{hours} h',
       homePanelPreviewNoHours: '{count} games',
       shareCard: 'Share {year}',
+      shareTextCard: 'Share {year} name list',
       sharingCard: 'Generating...',
     },
 } as const

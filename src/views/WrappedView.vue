@@ -92,10 +92,10 @@ function entryTitle(entry: typeof firstEntry.value) {
     : entry.game.title
 }
 
-const isSharingCard = ref(false)
+const sharingLayout = ref<null | 'covers' | 'text'>(null)
 
-async function shareWrapped() {
-  isSharingCard.value = true
+async function shareWrapped(layout: 'covers' | 'text') {
+  sharingLayout.value = layout
   try {
     const blob = await generateWrappedShareCard(finishedGamesForYear.value, {
       year: selectedYear.value,
@@ -104,8 +104,12 @@ async function shareWrapped() {
       avgRating: avgRating.value,
       topPlatform: topPlatform.value,
       gotyTitles: gotyTitlesForYear.value,
-    })
-    const file = new File([blob], `miolog-wrapped-${selectedYear.value}.png`, { type: 'image/png' })
+    }, { layout })
+    const file = new File(
+      [blob],
+      `miolog-wrapped-${selectedYear.value}${layout === 'text' ? '-text' : ''}.png`,
+      { type: 'image/png' },
+    )
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], title: `My ${selectedYear.value} in games — MioLog` })
     } else {
@@ -119,7 +123,7 @@ async function shareWrapped() {
   } catch {
     // user cancelled or share failed — no feedback needed
   } finally {
-    isSharingCard.value = false
+    sharingLayout.value = null
   }
 }
 </script>
@@ -127,22 +131,38 @@ async function shareWrapped() {
 <template>
   <main class="view-stack wrapped-view">
     <div class="panel wrapped-panel">
-      <button
-        v-if="finishedGamesForYear.length > 0"
-        type="button"
-        class="icon-button detail-back-button"
-        :disabled="isSharingCard"
-        :aria-label="isSharingCard ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
-        :title="isSharingCard ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
-        @click="shareWrapped"
-      >
-        <span v-if="isSharingCard" class="button-spinner" aria-hidden="true" />
-        <svg v-else aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-          <polyline points="16 6 12 2 8 6" />
-          <line x1="12" y1="2" x2="12" y2="15" />
-        </svg>
-      </button>
+      <div v-if="finishedGamesForYear.length > 0" class="wrapped-share-actions">
+        <button
+          type="button"
+          class="icon-button detail-back-button"
+          :disabled="sharingLayout !== null"
+          :aria-label="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
+          :title="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
+          @click="shareWrapped('covers')"
+        >
+          <span v-if="sharingLayout" class="button-spinner" aria-hidden="true" />
+          <svg v-else aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+            <polyline points="16 6 12 2 8 6" />
+            <line x1="12" y1="2" x2="12" y2="15" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-button detail-back-button"
+          :disabled="sharingLayout !== null"
+          :aria-label="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareTextCard', { year: selectedYear })"
+          :title="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareTextCard', { year: selectedYear })"
+          @click="shareWrapped('text')"
+        >
+          <span v-if="sharingLayout" class="button-spinner" aria-hidden="true" />
+          <svg v-else aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 6h14" />
+            <path d="M5 12h14" />
+            <path d="M5 18h9" />
+          </svg>
+        </button>
+      </div>
       <div class="section-heading">
         <div>
           <p class="section-kicker">{{ t('wrapped.kicker') }}</p>

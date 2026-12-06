@@ -93,12 +93,14 @@ function drawGotyStar(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
 export async function generateWrappedShareCard(
   games: Game[],
   stats: WrappedCardStats,
+  options: { layout?: 'covers' | 'text' } = {},
 ): Promise<Blob> {
   const CARD_W = 1080
   const CARD_H = 1920
   const H_PAD = 52
   const GAP = 10
   const COVER_RADIUS = 14
+  const layout = options.layout ?? 'covers'
 
   const covers = games
   const cols = covers.length === 1 ? 1
@@ -121,22 +123,29 @@ export async function generateWrappedShareCard(
   const yearGap = 10
   const subtitleH = 44
   const subtitleGap = 44
-  const gridGap = 44
+  const sectionGap = 44
   const statsH = hasStats ? 108 : 0
   const statsGap = hasStats ? 8 : 0
   const brandingH = 40
   const minPad = 52
 
-  // Scale covers to fill the fixed height; cap at width-constrained aspect ratio
-  const fixedOverhead = kickerH + kickerGap + yearH + yearGap + subtitleH + subtitleGap + gridGap + statsH + statsGap + brandingH + minPad * 2
-  const covH_fromWidth = Math.round(covW * 1.36)
-  const covH_fromHeight = Math.floor((CARD_H - fixedOverhead - GAP * (rows - 1)) / rows)
-  const covH = Math.min(covH_fromWidth, covH_fromHeight)
+  const fixedOverhead = kickerH + kickerGap + yearH + yearGap + subtitleH + subtitleGap + sectionGap + statsH + statsGap + brandingH + minPad * 2
 
-  const gridH = rows * covH + (rows - 1) * GAP
+  // Covers layout scales the grid into the remaining height; the text
+  // layout lets the centred name list fill all of it.
+  let gridH: number
+  let covH = 0
+  if (layout === 'covers') {
+    const covH_fromWidth = Math.round(covW * 1.36)
+    const covH_fromHeight = Math.floor((CARD_H - fixedOverhead - GAP * (rows - 1)) / rows)
+    covH = Math.min(covH_fromWidth, covH_fromHeight)
+    gridH = rows * covH + (rows - 1) * GAP
+  } else {
+    gridH = CARD_H - fixedOverhead
+  }
 
   // Centre content vertically within the fixed canvas
-  const contentH = kickerH + kickerGap + yearH + yearGap + subtitleH + subtitleGap + gridH + gridGap + statsH + statsGap + brandingH
+  const contentH = kickerH + kickerGap + yearH + yearGap + subtitleH + subtitleGap + gridH + sectionGap + statsH + statsGap + brandingH
   const topPad = Math.max(minPad, Math.floor((CARD_H - contentH) / 2))
   const bottomPad = CARD_H - contentH - topPad
 
@@ -193,43 +202,67 @@ export async function generateWrappedShareCard(
     ctx.fillText(`★ ${shown.join(' · ')}${extra > 0 ? ` +${extra}` : ''}`, CARD_W / 2, y + 36)
   }
 
-  // ── Cover grid ───────────────────────────────────────────────────────
+  // ── Cover grid / typography-only name list ───────────────────────────
   const gridTop = y + subtitleGap
-  const gridLeft = cols === 1
-    ? (CARD_W - covW) / 2
-    : H_PAD
 
-  const coverImages = await Promise.all(
-    covers.map((g) => (g.coverUrl ? fetchImage(g.coverUrl) : Promise.resolve(null))),
-  )
+  if (layout === 'covers') {
+    const gridLeft = cols === 1
+      ? (CARD_W - covW) / 2
+      : H_PAD
 
-  for (let i = 0; i < covers.length; i++) {
-    const col = i % cols
-    const row = Math.floor(i / cols)
-    const cx = gridLeft + col * (covW + GAP)
-    const cy = gridTop + row * (covH + GAP)
+    const coverImages = await Promise.all(
+      covers.map((g) => (g.coverUrl ? fetchImage(g.coverUrl) : Promise.resolve(null))),
+    )
 
-    const img = coverImages[i]
-    if (img) {
-      ctx.save()
-      roundedRect(ctx, cx, cy, covW, covH, COVER_RADIUS)
-      ctx.clip()
-      drawCoverContain(ctx, img, cx, cy, covW, covH)
-      ctx.restore()
-    } else {
-      roundedRect(ctx, cx, cy, covW, covH, COVER_RADIUS)
-      ctx.fillStyle = cssVar('--panel-strong')
-      ctx.fill()
+    for (let i = 0; i < covers.length; i++) {
+      const col = i % cols
+      const row = Math.floor(i / cols)
+      const cx = gridLeft + col * (covW + GAP)
+      const cy = gridTop + row * (covH + GAP)
+
+      const img = coverImages[i]
+      if (img) {
+        ctx.save()
+        roundedRect(ctx, cx, cy, covW, covH, COVER_RADIUS)
+        ctx.clip()
+        drawCoverContain(ctx, img, cx, cy, covW, covH)
+        ctx.restore()
+      } else {
+        roundedRect(ctx, cx, cy, covW, covH, COVER_RADIUS)
+        ctx.fillStyle = cssVar('--panel-strong')
+        ctx.fill()
+      }
+
+      if (covers[i].gotyYear?.toString() === stats.year) {
+        drawGotyStar(ctx, cx + covW - 24, cy + 20)
+      }
     }
+  } else {
+    // Typography-only: the finished games as a centred name list, GOTY starred
+    const lineH = 40
+    const maxLines = Math.max(1, Math.floor((gridH - 8) / lineH))
+    const shown = covers.slice(0, maxLines)
+    const extra = covers.length - shown.length
 
-    if (covers[i].gotyYear?.toString() === stats.year) {
-      drawGotyStar(ctx, cx + covW - 24, cy + 20)
+    ctx.textAlign = 'center'
+    let lineY = gridTop + 34
+    for (let i = 0; i < shown.length; i++) {
+      const isGoty = covers[i].gotyYear?.toString() === stats.year
+      ctx.font = `${isGoty ? '700' : '500'} 30px system-ui, -apple-system, sans-serif`
+      ctx.fillStyle = isGoty ? cssVar('--accent-strong') : cssVar('--text')
+      ctx.fillText(`${isGoty ? '★ ' : ''}${covers[i].title}`, CARD_W / 2, lineY)
+      lineY += lineH
+    }
+    if (extra > 0) {
+      ctx.font = `500 24px system-ui, -apple-system, sans-serif`
+      ctx.fillStyle = cssVar('--muted-soft')
+      ctx.fillText(`+${extra} more`, CARD_W / 2, lineY)
     }
   }
 
   // ── Stats row ────────────────────────────────────────────────────────
   if (hasStats) {
-    const statsTop = gridTop + gridH + gridGap
+    const statsTop = gridTop + gridH + sectionGap
 
     // Divider
     ctx.strokeStyle = cssVar('--line')
