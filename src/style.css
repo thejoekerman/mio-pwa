@@ -2910,7 +2910,9 @@ textarea:focus {
   position: absolute;
   top: 6px;
   right: 6px;
-  z-index: 1;
+  /* above the cover img (z-index 1), which fades in once loaded */
+  z-index: 2;
+  pointer-events: none;
   display: inline-flex;
   width: 22px;
   height: 22px;
