@@ -15,6 +15,7 @@ const ctx = {
   fillRect: vi.fn(),
   fillText: vi.fn(),
   lineTo: vi.fn(),
+  measureText: vi.fn(() => ({ width: 10 })),
   moveTo: vi.fn(),
   quadraticCurveTo: vi.fn(),
   restore: vi.fn(),
@@ -178,6 +179,35 @@ describe('wrappedShareCard', () => {
     expect(fetch).not.toHaveBeenCalledWith('https://example.test/b.jpg')
     expect(ctx.fillText).toHaveBeenCalledWith('★ Alpha', 540, expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('Beta', 540, expect.any(Number))
+  })
+
+  it('ellipsises long titles in the text layout so each entry stays on one line', async () => {
+    ctx.measureText.mockReturnValue({ width: 5000 })
+    vi.stubGlobal('Image', class {
+      onload: (() => void) | null = null
+      set src(_value: string) {
+        this.onload?.()
+      }
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: async () => new Blob(['image']) })))
+
+    await generateWrappedShareCard(
+      [game({ id: 'long', title: 'Atelier Yumia: The Alchemist of Memories & the Envisioned Land' })],
+      {
+        year: '2026',
+        count: 1,
+        totalPlayHours: null,
+        avgRating: null,
+        topPlatform: null,
+        gotyTitles: [],
+      },
+      { layout: 'text' },
+    )
+
+    const ellipsised = ctx.fillText.mock.calls.some(
+      ([text]) => typeof text === 'string' && text.endsWith('…'),
+    )
+    expect(ellipsised).toBe(true)
   })
 
   it('falls back to cover placeholders and rejects when the canvas cannot export', async () => {
