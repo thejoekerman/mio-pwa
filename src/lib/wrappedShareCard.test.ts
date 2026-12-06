@@ -70,7 +70,10 @@ describe('wrappedShareCard', () => {
       }[name] ?? '').trim(),
     } as CSSStyleDeclaration)
 
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+    // getContext is overloaded and spyOn resolves to its last overload; once
+    // @webgpu/types enters the program via web-llm that is the WebGPU one,
+    // so cast through `never` to satisfy mockReturnValue on any version.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as never)
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function toBlob(callback) {
       callback(new Blob(['png'], { type: 'image/png' }))
     })
