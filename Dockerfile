@@ -1,5 +1,9 @@
 FROM node:24-alpine AS build
 
+# npm is bundled with the node base image and floats with the node:24-alpine
+# tag; silence its update notifier so build logs stay clean.
+ENV npm_config_update_notifier=false
+
 WORKDIR /app
 
 RUN apk add --no-cache git
