@@ -1,7 +1,7 @@
 {
   "name": "miolog-pwa",
   "private": true,
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "MioLog local-first games backlog and play-log PWA.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -26,9 +26,9 @@
     "embla-carousel": "^8.6.0",
     "papaparse": "^5.5.5",
     "vite-plugin-vuetify": "^2.1.3",
-    "vue": "^3.5.45",
+    "vue": "^3.5.47",
     "vue-chartjs": "^5.3.4",
-    "vue-router": "^4.6.4",
+    "vue-router": "^4.6.5",
     "vuetify": "^4.0.9"
   },
   "devDependencies": {
@@ -43,11 +43,15 @@
     "eslint": "^10.4.1",
     "eslint-plugin-vue": "^10.9.2",
     "fake-indexeddb": "^6.2.8",
-    "happy-dom": "^20.9.0",
+    "happy-dom": "^21.0.4",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.63.0",
     "vite": "^8.0.4",
     "vitest": "^4.1.12",
     "vue-tsc": "^3.3.14"
+  },
+  "overrides": {
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10"
   }
 }

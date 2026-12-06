@@ -148,6 +148,7 @@ export interface Journey {
   finishedAt: string | null
   pausedAt: string | null
   nudgeAt: string | null
+  gotyYear: number | null
   createdAt: string
   updatedAt: string
   deletedAt: string | null
@@ -185,6 +186,7 @@ export interface Game {
   finishedAt: string | null
   pausedAt: string | null
   nudgeAt: string | null
+  gotyYear?: number | null
   createdAt: string
   coverUrl?: string | null
   updatedAt: string
@@ -344,4 +346,5 @@ export interface GameFormState {
   finishedAt: string
   pausedAt: string
   nudgeAt: string
+  gotyYear: string
 }

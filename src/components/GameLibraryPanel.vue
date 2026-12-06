@@ -35,6 +35,8 @@ const props = defineProps<{
   finishedYearFilter: 'all' | string
   finishedYearOptions: string[]
   gamesCount: number
+  gotyFilter: 'all' | 'goty'
+  gotyGameIds: ReadonlySet<string>
   hasActiveFilters: boolean
   ownershipFilter: GameOwnershipFilter
   searchQuery: string
@@ -50,6 +52,7 @@ const emit = defineEmits<{
     payload: {
       searchQuery?: string
       finishedYearFilter?: 'all' | string
+      gotyFilter?: 'all' | 'goty'
       ownershipFilter?: GameOwnershipFilter
       sortOption?: GameSortOption
       statusFilter?: LibraryStatusFilter
@@ -113,12 +116,24 @@ const activeFilterChips = computed(() => {
     })
   }
 
+  if (props.gotyFilter !== 'all') {
+    chips.push({
+      key: 'goty',
+      title: t('library.gotyFilter'),
+      clear: () => emit('update', { gotyFilter: 'all' }),
+    })
+  }
+
   return chips
 })
 const extraFilterCount = computed(() => {
   let count = props.ownershipFilter === 'all' ? 0 : 1
 
   if (props.statusFilter === 'finished' && props.finishedYearFilter !== 'all') {
+    count += 1
+  }
+
+  if (props.gotyFilter !== 'all') {
     count += 1
   }
 
@@ -321,6 +336,15 @@ async function handleStatusChange(
         >
           {{ option.title }}
         </VChip>
+        <VChip
+          class="status-filter-chip"
+          :class="{ active: gotyFilter === 'goty' }"
+          :color="gotyFilter === 'goty' ? 'primary' : undefined"
+          :variant="gotyFilter === 'goty' ? 'flat' : 'outlined'"
+          @click="emit('update', { gotyFilter: gotyFilter === 'goty' ? 'all' : 'goty' })"
+        >
+          {{ t('library.gotyFilter') }}
+        </VChip>
       </div>
 
       <div v-if="activeFilterChips.length > 0" class="active-filter-row">
@@ -350,7 +374,12 @@ async function handleStatusChange(
       >
           <div class="game-card-shell">
             <div class="game-card-cover-rail">
-              <GameCover :title="game.title" :cover-url="game.coverUrl" size="small" />
+              <GameCover
+                :title="game.title"
+                :cover-url="game.coverUrl"
+                size="small"
+                :goty="gotyGameIds.has(game.id)"
+              />
             </div>
 
           <div class="game-card-copy">
@@ -416,7 +445,12 @@ async function handleStatusChange(
         :aria-label="t('library.openShelfGame', { title: game.title })"
         @click="emit('selectGame', game.id)"
       >
-        <GameCover :title="game.title" :cover-url="game.coverUrl" size="small" />
+        <GameCover
+          :title="game.title"
+          :cover-url="game.coverUrl"
+          size="small"
+          :goty="gotyGameIds.has(game.id)"
+        />
         <span v-if="game.platform" class="shelf-game-platform">{{ game.platform }}</span>
       </button>
     </div>

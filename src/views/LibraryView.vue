@@ -11,6 +11,8 @@ const {
   finishedYearFilter,
   finishedYearOptions,
   games,
+  gotyFilter,
+  gotyGameIds,
   ownershipFilter,
   resetLibraryFilters,
   searchQuery,
@@ -25,6 +27,7 @@ const hasActiveFilters = computed(
   () =>
     searchQuery.value.trim().length > 0 ||
     ownershipFilter.value !== 'all' ||
+    gotyFilter.value !== 'all' ||
     (statusFilter.value === 'finished' && finishedYearFilter.value !== 'all') ||
     statusFilter.value !== 'backlog' ||
     sortOption.value !== 'created-desc',
@@ -32,6 +35,7 @@ const hasActiveFilters = computed(
 
 function handleLibraryUpdate(payload: {
   finishedYearFilter?: 'all' | string
+  gotyFilter?: 'all' | 'goty'
   ownershipFilter?: GameOwnershipFilter
   searchQuery?: string
   sortOption?: GameSortOption
@@ -60,6 +64,10 @@ function handleLibraryUpdate(payload: {
   if (payload.finishedYearFilter !== undefined) {
     finishedYearFilter.value = payload.finishedYearFilter
   }
+
+  if (payload.gotyFilter !== undefined) {
+    gotyFilter.value = payload.gotyFilter
+  }
 }
 
 async function openGame(gameId: string) {
@@ -77,6 +85,8 @@ async function openGame(gameId: string) {
       :finished-year-filter="finishedYearFilter"
       :finished-year-options="finishedYearOptions"
       :games-count="games.length"
+      :goty-filter="gotyFilter"
+      :goty-game-ids="gotyGameIds"
       :has-active-filters="hasActiveFilters"
       :ownership-filter="ownershipFilter"
       :search-query="searchQuery"

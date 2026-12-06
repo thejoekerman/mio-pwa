@@ -45,6 +45,19 @@ const emit = defineEmits<{
   save: []
 }>()
 
+const gotyEnabled = computed({
+  get: () => form.value.gotyYear.trim() !== '',
+  set: (value: boolean) => {
+    if (value) {
+      if (form.value.gotyYear.trim() === '') {
+        form.value.gotyYear = form.value.finishedAt.slice(0, 4) || String(new Date().getFullYear())
+      }
+    } else {
+      form.value.gotyYear = ''
+    }
+  },
+})
+
 const wikidataSuggestions = ref<WikidataGameSuggestion[]>([])
 const isSearchingWikidata = ref(false)
 const wikidataSearchFailed = ref(false)
@@ -636,6 +649,27 @@ function useWikipediaCover() {
           :label="t('form.pauseNudge')"
           persistent-hint
         />
+
+        <div class="goty-field">
+          <VCheckbox
+            v-model="gotyEnabled"
+            class="form-control"
+            hide-details
+            :label="t('form.goty')"
+          />
+          <VTextField
+            v-if="gotyEnabled"
+            v-model="form.gotyYear"
+            class="form-control"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            :hint="t('form.gotyYearHint')"
+            :label="t('form.gotyYear')"
+            persistent-hint
+            :placeholder="t('form.gotyYearPlaceholder')"
+          />
+        </div>
       </div>
 
       <VTextarea

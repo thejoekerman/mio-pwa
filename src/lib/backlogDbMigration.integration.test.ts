@@ -27,6 +27,7 @@ function makeLegacyGame(overrides: Partial<LegacyGame> = {}): LegacyGame {
     finishedAt: '2026-05-01',
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     coverUrl: 'https://example.test/cover.webp',
     updatedAt: '2026-05-01T00:00:00.000Z',
