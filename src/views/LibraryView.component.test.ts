@@ -10,6 +10,8 @@ interface LibraryBacklogState {
   finishedYearFilter: Ref<'all' | string>
   finishedYearOptions: Ref<string[]>
   games: Ref<Game[]>
+  gotyFilter: Ref<'all' | 'goty'>
+  gotyGameIds: ComputedRef<Set<string>>
   ownershipFilter: Ref<GameOwnershipFilter>
   resetLibraryFilters: ReturnType<typeof vi.fn>
   searchQuery: Ref<string>
@@ -39,6 +41,7 @@ function game(overrides: Partial<Game>): Game {
     finishedAt: null,
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     deletedAt: null,
@@ -63,6 +66,7 @@ vi.mock('../composables/useBacklog', async () => {
   const statusFilter = ref<LibraryStatusFilter>('backlog')
   const ownershipFilter = ref<GameOwnershipFilter>('all')
   const finishedYearFilter = ref<'all' | string>('all')
+  const gotyFilter = ref<'all' | 'goty'>('all')
   const sortOption = ref<GameSortOption>('created-desc')
 
   backlogStore.state = {
@@ -74,6 +78,8 @@ vi.mock('../composables/useBacklog', async () => {
     finishedYearFilter,
     finishedYearOptions: ref(['2026']),
     games,
+    gotyFilter,
+    gotyGameIds: computed(() => new Set<string>()),
     ownershipFilter,
     resetLibraryFilters: vi.fn(),
     searchQuery,

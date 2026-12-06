@@ -41,6 +41,7 @@ describe('playLogShare', () => {
         finishedAt: null,
         pausedAt: null,
         nudgeAt: null,
+        gotyYear: null,
         createdAt: '',
         updatedAt: '',
         deletedAt: null,

@@ -270,6 +270,7 @@ function projectGame(game: CanonicalGame, journeys: Journey[], includeDeleted = 
     finishedAt: currentJourney.finishedAt,
     pausedAt: currentJourney.pausedAt,
     nudgeAt: currentJourney.nudgeAt,
+    gotyYear: currentJourney.gotyYear ?? null,
     createdAt: game.createdAt,
     coverUrl: game.cover?.url ?? null,
     updatedAt:
@@ -831,6 +832,10 @@ function normalizeJourney(value: unknown): Journey {
     finishedAt: typeof value.finishedAt === 'string' ? value.finishedAt : null,
     pausedAt: typeof value.pausedAt === 'string' ? value.pausedAt : null,
     nudgeAt: typeof value.nudgeAt === 'string' ? value.nudgeAt : null,
+    gotyYear:
+      typeof value.gotyYear === 'number' && Number.isFinite(value.gotyYear)
+        ? Math.trunc(value.gotyYear)
+        : null,
     createdAt: asString(value.createdAt),
     updatedAt: asString(value.updatedAt),
     deletedAt: typeof value.deletedAt === 'string' ? value.deletedAt : null,

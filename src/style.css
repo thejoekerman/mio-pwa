@@ -2906,6 +2906,32 @@ textarea:focus {
   justify-items: center;
 }
 
+.game-cover-goty {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  /* above the cover img (z-index 1), which fades in once loaded */
+  z-index: 2;
+  pointer-events: none;
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  /*background: color-mix(in srgb, var(--accent-strong, #008fa3) 88%, white 4%);*/
+  background: black;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.game-cover-goty svg {
+  width: 14px;
+  height: 14px;
+  fill: #ffd75e;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 1;
+}
+
 .game-cover {
   position: relative;
   overflow: hidden;
@@ -3243,6 +3269,17 @@ textarea:focus {
   position: relative;
   display: grid;
   gap: 18px;
+}
+
+.wrapped-style-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  margin-inline-end: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 
 .detail-back-button {

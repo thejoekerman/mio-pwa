@@ -71,6 +71,13 @@ const topTags = computed(() => {
     .map(([tag]) => tag)
 })
 
+const gotyEntriesForYear = computed(() =>
+  finishedJourneysForYear.value.filter(
+    ({ journey }) => journey.gotyYear?.toString() === selectedYear.value,
+  ),
+)
+const gotyTitlesForYear = computed(() => gotyEntriesForYear.value.map((entry) => entryTitle(entry)))
+
 const firstEntry = computed(() => finishedJourneysForYear.value[0] ?? null)
 const lastEntry = computed(() => {
   const last = finishedJourneysForYear.value[finishedJourneysForYear.value.length - 1] ?? null
@@ -85,10 +92,16 @@ function entryTitle(entry: typeof firstEntry.value) {
     : entry.game.title
 }
 
-const isSharingCard = ref(false)
+const sharingLayout = ref<null | 'covers' | 'text'>(null)
+const cardStyleDialog = ref(false)
 
-async function shareWrapped() {
-  isSharingCard.value = true
+function chooseCardStyle(layout: 'covers' | 'text') {
+  cardStyleDialog.value = false
+  void shareWrapped(layout)
+}
+
+async function shareWrapped(layout: 'covers' | 'text') {
+  sharingLayout.value = layout
   try {
     const blob = await generateWrappedShareCard(finishedGamesForYear.value, {
       year: selectedYear.value,
@@ -96,8 +109,13 @@ async function shareWrapped() {
       totalPlayHours: totalPlayHours.value,
       avgRating: avgRating.value,
       topPlatform: topPlatform.value,
-    })
-    const file = new File([blob], `miolog-wrapped-${selectedYear.value}.png`, { type: 'image/png' })
+      gotyTitles: gotyTitlesForYear.value,
+    }, { layout })
+    const file = new File(
+      [blob],
+      `miolog-wrapped-${selectedYear.value}${layout === 'text' ? '-text' : ''}.png`,
+      { type: 'image/png' },
+    )
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], title: `My ${selectedYear.value} in games — MioLog` })
     } else {
@@ -111,7 +129,7 @@ async function shareWrapped() {
   } catch {
     // user cancelled or share failed — no feedback needed
   } finally {
-    isSharingCard.value = false
+    sharingLayout.value = null
   }
 }
 </script>
@@ -123,18 +141,54 @@ async function shareWrapped() {
         v-if="finishedGamesForYear.length > 0"
         type="button"
         class="icon-button detail-back-button"
-        :disabled="isSharingCard"
-        :aria-label="isSharingCard ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
-        :title="isSharingCard ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
-        @click="shareWrapped"
+        :disabled="sharingLayout !== null"
+        :aria-label="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
+        :title="sharingLayout ? t('wrapped.sharingCard') : t('wrapped.shareCard', { year: selectedYear })"
+        @click="cardStyleDialog = true"
       >
-        <span v-if="isSharingCard" class="button-spinner" aria-hidden="true" />
+        <span v-if="sharingLayout" class="button-spinner" aria-hidden="true" />
         <svg v-else aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
           <polyline points="16 6 12 2 8 6" />
           <line x1="12" y1="2" x2="12" y2="15" />
         </svg>
       </button>
+
+      <VDialog v-model="cardStyleDialog" max-width="420">
+        <VCard>
+          <VCardTitle>{{ t('wrapped.chooseCardStyle', { year: selectedYear }) }}</VCardTitle>
+          <VList density="comfortable">
+            <VListItem @click="chooseCardStyle('covers')">
+              <template #prepend>
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="wrapped-style-icon">
+                  <rect x="4" y="4" width="7" height="7" rx="1.2" />
+                  <rect x="13" y="4" width="7" height="7" rx="1.2" />
+                  <rect x="4" y="13" width="7" height="7" rx="1.2" />
+                  <rect x="13" y="13" width="7" height="7" rx="1.2" />
+                </svg>
+              </template>
+              <VListItemTitle>{{ t('wrapped.cardStyleCovers') }}</VListItemTitle>
+              <VListItemSubtitle>{{ t('wrapped.cardStyleCoversHint') }}</VListItemSubtitle>
+            </VListItem>
+            <VListItem @click="chooseCardStyle('text')">
+              <template #prepend>
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="wrapped-style-icon">
+                  <path d="M5 6h14" />
+                  <path d="M5 12h14" />
+                  <path d="M5 18h9" />
+                </svg>
+              </template>
+              <VListItemTitle>{{ t('wrapped.cardStyleText') }}</VListItemTitle>
+              <VListItemSubtitle>{{ t('wrapped.cardStyleTextHint') }}</VListItemSubtitle>
+            </VListItem>
+          </VList>
+          <VCardActions>
+            <VBtn type="button" variant="text" color="primary" @click="cardStyleDialog = false">
+              {{ t('form.cancel') }}
+            </VBtn>
+          </VCardActions>
+        </VCard>
+      </VDialog>
       <div class="section-heading">
         <div>
           <p class="section-kicker">{{ t('wrapped.kicker') }}</p>
@@ -174,7 +228,12 @@ async function shareWrapped() {
             :to="{ name: 'game', params: { gameId: entry.game.id } }"
             :aria-label="entry.game.title"
           >
-            <GameCover :title="entry.game.title" :cover-url="entry.game.coverUrl" size="small" />
+            <GameCover
+              :title="entry.game.title"
+              :cover-url="entry.game.coverUrl"
+              size="small"
+              :goty="entry.journey.gotyYear?.toString() === selectedYear"
+            />
             <span v-if="entry.isReplay" class="shelf-game-platform">{{ t('wrapped.replay') }}</span>
             <span v-else-if="entry.journey.platform" class="shelf-game-platform">{{ entry.journey.platform }}</span>
           </RouterLink>
@@ -200,6 +259,10 @@ async function shareWrapped() {
           <div v-if="topTags.length > 0" class="wrapped-stat wrapped-stat--wide">
             <dt>{{ t('wrapped.topGenres') }}</dt>
             <dd>{{ topTags.join(' · ') }}</dd>
+          </div>
+          <div v-if="gotyTitlesForYear.length > 0" class="wrapped-stat wrapped-stat--wide">
+            <dt>★ {{ t('wrapped.goty') }}</dt>
+            <dd>{{ gotyTitlesForYear.join(' · ') }}</dd>
           </div>
           <div v-if="firstEntry" class="wrapped-stat wrapped-stat--wide">
             <dt>{{ t('wrapped.firstFinished') }}</dt>

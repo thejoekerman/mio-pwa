@@ -82,6 +82,7 @@ function createBacklogStore() {
   const statusFilter = ref<LibraryStatusFilter>('backlog')
   const ownershipFilter = ref<GameOwnershipFilter>('all')
   const finishedYearFilter = ref<'all' | string>('all')
+  const gotyFilter = ref<'all' | 'goty'>('all')
   const sortOption = ref<GameSortOption>('created-desc')
   const searchQuery = ref('')
   const isLoading = ref(true)
@@ -129,6 +130,7 @@ function createBacklogStore() {
     finishedAt: '',
     pausedAt: '',
     nudgeAt: '',
+    gotyYear: '',
   })
 
   const selectedGame = computed(
@@ -207,6 +209,17 @@ function createBacklogStore() {
 
     return dates
   })
+  const gotyGameIds = computed(() => {
+    const ids = new Set<string>()
+
+    for (const journey of journeys.value) {
+      if (journey.deletedAt === null && journey.gotyYear !== null) {
+        ids.add(journey.gameId)
+      }
+    }
+
+    return ids
+  })
   const selectedGameDisplayStatus = computed<GameDisplayStatus | null>(() =>
     selectedGame.value
       ? displayStatusByGameId.value.get(selectedGame.value.id) ?? selectedGame.value.status
@@ -278,6 +291,9 @@ function createBacklogStore() {
                 journey.status === 'finished' &&
                 journey.finishedAt?.startsWith(finishedYearFilter.value),
             )
+      const matchesGoty =
+        gotyFilter.value === 'all' ||
+        gameJourneys.some((journey) => journey.gotyYear !== null)
       const matchesQuery =
         query.length === 0 ||
         game.title.toLowerCase().includes(query) ||
@@ -288,7 +304,7 @@ function createBacklogStore() {
         getDisplayPublisher(game).toLowerCase().includes(query) ||
         game.tags.some((tag) => tag.toLowerCase().includes(query))
 
-      return matchesStatus && matchesOwnership && matchesFinishedYear && matchesQuery
+      return matchesStatus && matchesOwnership && matchesFinishedYear && matchesGoty && matchesQuery
     })
 
     return matchingGames.sort((left, right) => {
@@ -505,6 +521,7 @@ function createBacklogStore() {
     gameForm.publisher = ''
     gameForm.coverUrl = ''
     gameForm.review = ''
+    gameForm.gotyYear = ''
     gameForm.finishedAt = ''
     gameForm.pausedAt = ''
     gameForm.nudgeAt = ''
@@ -515,6 +532,7 @@ function createBacklogStore() {
     statusFilter.value = 'backlog'
     ownershipFilter.value = 'all'
     finishedYearFilter.value = 'all'
+    gotyFilter.value = 'all'
     sortOption.value = 'created-desc'
   }
 
@@ -545,6 +563,7 @@ function createBacklogStore() {
     gameForm.finishedAt = game.finishedAt ?? ''
     gameForm.pausedAt = game.pausedAt ?? ''
     gameForm.nudgeAt = game.nudgeAt ?? ''
+    gameForm.gotyYear = game.gotyYear ? String(game.gotyYear) : ''
   }
 
   function startEditingGame(game: Game) {
@@ -718,6 +737,12 @@ function createBacklogStore() {
         parsedPlayTime === null || Number.isNaN(parsedPlayTime) || parsedPlayTime < 0
           ? null
           : Math.round(parsedPlayTime * 10) / 10
+      const gotyYearInput = gameForm.gotyYear.trim()
+      const parsedGotyYear = gotyYearInput === '' ? null : Number.parseInt(gotyYearInput.replace(/[^\d]/g, ''), 10)
+      const normalizedGotyYear =
+        parsedGotyYear === null || Number.isNaN(parsedGotyYear) || parsedGotyYear < 1970 || parsedGotyYear > 2100
+          ? null
+          : parsedGotyYear
 
       if (canRateCurrentStatus.value && ratingInput !== '' && normalizedRating === null) {
         setFeedback(translate(settings.language, 'feedback.ratingInvalid'), 'error')
@@ -802,6 +827,7 @@ function createBacklogStore() {
             ? gameForm.pausedAt || existingPlain?.pausedAt || getTodayDate()
             : null,
         nudgeAt: gameForm.status === 'paused' ? gameForm.nudgeAt || null : null,
+        gotyYear: normalizedGotyYear,
         createdAt: existingPlain?.createdAt ?? now,
         updatedAt: now,
         deletedAt: existingPlain?.deletedAt ?? null,
@@ -821,6 +847,7 @@ function createBacklogStore() {
           finishedAt: game.finishedAt,
           pausedAt: game.pausedAt,
           nudgeAt: game.nudgeAt,
+          gotyYear: game.gotyYear ?? null,
           updatedAt: now,
         })
       } else {
@@ -1130,6 +1157,7 @@ function createBacklogStore() {
         finishedAt: null,
         pausedAt: null,
         nudgeAt: null,
+        gotyYear: null,
         createdAt: now,
         updatedAt: now,
         deletedAt: null,
@@ -1176,6 +1204,13 @@ function createBacklogStore() {
       return false
     }
 
+    const gotyYearInput = gameForm.gotyYear.trim()
+    const parsedGotyYear = gotyYearInput === '' ? null : Number.parseInt(gotyYearInput.replace(/[^\d]/g, ''), 10)
+    const normalizedGotyYear =
+      parsedGotyYear === null || Number.isNaN(parsedGotyYear) || parsedGotyYear < 1970 || parsedGotyYear > 2100
+        ? null
+        : parsedGotyYear
+
     isSaving.value = true
 
     try {
@@ -1197,6 +1232,7 @@ function createBacklogStore() {
         pausedAt:
           gameForm.status === 'paused' ? gameForm.pausedAt || getTodayDate() : null,
         nudgeAt: gameForm.status === 'paused' ? gameForm.nudgeAt || null : null,
+        gotyYear: normalizedGotyYear,
         createdAt: now,
         updatedAt: now,
         deletedAt: null,
@@ -1425,6 +1461,8 @@ function createBacklogStore() {
     gameForm,
     generateReviewDraft,
     games,
+    gotyFilter,
+    gotyGameIds,
     exportLibraryCsv,
     exportLibraryCsvTemplate,
     isDraftingReview,

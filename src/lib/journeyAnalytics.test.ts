@@ -16,6 +16,7 @@ function makeGame(id: string): Game {
     finishedAt: null,
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2025-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     deletedAt: null,
@@ -37,6 +38,7 @@ function makeJourney(gameId: string, id: string, overrides: Partial<Journey> = {
     finishedAt: '2026-01-01',
     pausedAt: null,
     nudgeAt: null,
+    gotyYear: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     deletedAt: null,
@@ -64,7 +66,7 @@ describe('journeyAnalytics', () => {
     const game = makeGame('game')
     const entry = getFinishedJourneyEntries(
       [game],
-      [makeJourney(game.id, 'finished', { platform: 'Switch', playTimeHours: 42 })],
+      [makeJourney(game.id, 'finished', { platform: 'Switch', playTimeHours: 42, gotyYear: 2026 })],
     )[0]
 
     expect(projectJourneyGame(entry)).toMatchObject({
@@ -73,6 +75,7 @@ describe('journeyAnalytics', () => {
       platform: 'Switch',
       playTimeHours: 42,
       status: 'finished',
+      gotyYear: 2026,
     })
   })
 })
