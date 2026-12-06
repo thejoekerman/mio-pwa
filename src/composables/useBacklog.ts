@@ -213,7 +213,7 @@ function createBacklogStore() {
     const ids = new Set<string>()
 
     for (const journey of journeys.value) {
-      if (journey.deletedAt === null && journey.gotyYear !== null) {
+      if (journey.deletedAt === null && typeof journey.gotyYear === 'number') {
         ids.add(journey.gameId)
       }
     }
@@ -293,7 +293,7 @@ function createBacklogStore() {
             )
       const matchesGoty =
         gotyFilter.value === 'all' ||
-        gameJourneys.some((journey) => journey.gotyYear !== null)
+        gameJourneys.some((journey) => typeof journey.gotyYear === 'number')
       const matchesQuery =
         query.length === 0 ||
         game.title.toLowerCase().includes(query) ||

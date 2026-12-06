@@ -508,6 +508,22 @@ describe('useBacklog', () => {
       expect(store.filteredGames.value).toHaveLength(2)
     })
 
+    it('ignores journeys stored before gotyYear existed (missing property)', async () => {
+      const legacy = makeGame({ id: 'legacy', title: 'Legacy', status: 'playing' })
+      const legacyJourney = makeJourney(legacy)
+      // records written before the GOTY feature have no gotyYear key at all
+      delete (legacyJourney as Partial<Journey>).gotyYear
+      const store = await loadBacklog({
+        seedGames: [legacy],
+        seedJourneys: [legacyJourney],
+      })
+
+      store.statusFilter.value = 'all'
+      store.gotyFilter.value = 'goty'
+      expect(store.filteredGames.value).toHaveLength(0)
+      expect(store.gotyGameIds.value.has('legacy')).toBe(false)
+    })
+
     it('matches the search query against title, tags, and platform', async () => {
       const store = await loadBacklog({ seedGames: games })
       store.statusFilter.value = 'all'
