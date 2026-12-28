@@ -26,7 +26,7 @@
     "embla-carousel": "^8.6.0",
     "papaparse": "^5.5.5",
     "vite-plugin-vuetify": "^2.1.3",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-chartjs": "^5.3.7",
     "vue-router": "^4.6.5",
     "vuetify": "^4.0.9"
